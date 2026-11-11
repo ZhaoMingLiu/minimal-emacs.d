@@ -21,6 +21,10 @@
   :ensure nil
   :hook (elpaca-after-init . ghostel-comint-global-mode))
 
+(use-package ghostel-org
+  :ensure nil
+  :after org)
+
 
 ;; (use-package consult-ghostel
 ;;   :ensure nil

@@ -8,6 +8,7 @@
   (prescient-persist-mode))		;persist minibuffer history
 
 (use-package vertico-prescient
+  :after (prescient vertico)
   :config
   (vertico-prescient-mode))		;apply to vertico
 
