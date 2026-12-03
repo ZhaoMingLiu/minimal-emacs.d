@@ -1,4 +1,6 @@
-;;; early-init.el --- Early Init -*- lexical-binding: t; -*-
+;;; early-init.el --- minimal-emacs.d early-init.el -*- lexical-binding: t; -*-
+
+;; Copyright (C) 2024-2026 James Cherti | https://www.jamescherti.com/contact/
 
 ;; Author: James Cherti <https://www.jamescherti.com/contact/>
 ;; URL: https://github.com/jamescherti/minimal-emacs.d
@@ -214,8 +216,7 @@ FILENAME is the full or relative path of the file as a string."
 (setq native-comp-warning-on-missing-source init-file-debug
       native-comp-async-report-warnings-errors init-file-debug
       jka-compr-verbose init-file-debug
-      byte-compile-warnings init-file-debug
-      byte-compile-verbose init-file-debug)
+      byte-compile-warnings init-file-debug)
 
 ;;; Miscellaneous
 
@@ -515,7 +516,6 @@ this stage of initialization."
  use-package-minimum-reported-time (if init-file-debug 0 0.1)
  use-package-verbose init-file-debug
  use-package-always-ensure (not noninteractive)
- use-package-enable-imenu-support t
 
  ;;; package.el
 
@@ -524,6 +524,7 @@ this stage of initialization."
  ;; might attempt to fetch from default repositories before it evaluates the
  ;; overridden variables in init.el. (This also offers the possibility to
  ;; download packages in post-early-init.el, for users who need it.)
+ package-native-compile t
  package-enable-at-startup nil  ; Let the init.el file handle this
  package-quickstart-file (expand-file-name "package-quickstart.el" user-emacs-directory)
  package-archives '(("melpa"        . "https://melpa.org/packages/")

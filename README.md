@@ -1,13 +1,10 @@
-# *minimal-emacs.d* - A Customizable Emacs `init.el` and `early-init.el` for Better Defaults and Optimized Startup
+# minimal-emacs.d - A lightweight Emacs starter kit with better defaults and an optimized startup
 ![Build Status](https://github.com/jamescherti/minimal-emacs.d/actions/workflows/ci.yml/badge.svg)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 ![](https://jamescherti.com/misc/made-for-gnu-emacs.svg)
 
-- Git repository: [minimal-emacs.d](https://github.com/jamescherti/minimal-emacs.d)
 - Author: [James Cherti](https://www.jamescherti.com/)
 - License: GPL 3.0 or later
-
-## Introduction
 
 The [minimal-emacs.d](https://github.com/jamescherti/minimal-emacs.d) project is a **fast and lightweight** minimal Emacs starter kit (`init.el` and `early-init.el`) that **gives you full control over your configuration**. It provides better defaults, an optimized startup, and a clean foundation for building your own vanilla Emacs setup.
 
@@ -166,9 +163,11 @@ To ensure your configuration remains fast and responsive, always defer package l
 
 To customize your Emacs setup to include various user interface elements, you can use the following settings in your ``~/.emacs.d/pre-early-init.el``:
 
+<!-- pre-early-init.el:begin -->
 ``` emacs-lisp
 (setq minimal-emacs-ui-features '(context-menu tool-bar menu-bar dialogs tooltips))
 ```
+<!-- pre-early-init.el:end -->
 
 These settings control the visibility of dialogs, context menus, toolbars, menu bars, and tooltips.
 
@@ -179,12 +178,14 @@ Emacs, by default, stores various configuration files, caches, backups, and othe
 A common solution to this issue is installing the no-littering package; however, this package is not essential.
 
 An alternative lightweight approach is to simply change the default `~/.emacs.d` directory to `~/.emacs.d/var/`, which will contain all the files that Emacs typically stores in the base directory. This can be accomplished by adding the following code to `~/.emacs.d/pre-early-init.el`:
+<!-- pre-early-init.el:begin -->
 ``` emacs-lisp
 ;;; Reducing clutter in ~/.emacs.d by redirecting files to ~/.emacs.d/var/
 ;; NOTE: This must be placed in 'pre-early-init.el'.
 (setq user-emacs-directory (expand-file-name "var/" minimal-emacs-user-directory))
 (setq package-user-dir (expand-file-name "elpa" user-emacs-directory))
 ```
+<!-- pre-early-init.el:end -->
 
 **IMPORTANT:** The code above should be added to `~/.emacs.d/pre-early-init.el`, not the other files, as it modifies the behavior of all subsequent init files.
 
@@ -204,6 +205,7 @@ To check if native compilation is enabled, evaluate:
 (A non-nil result indicates that native compilation is available.)
 
 Ensure all libraries are byte-compiled and native-compiled using [compile-angel.el](https://github.com/jamescherti/compile-angel.el). To install compile-angel, add the following code to the `~/.emacs.d/post-init.el` file:
+<!-- post-init.el:begin -->
 ```emacs-lisp
 ;; Native compilation enhances Emacs performance by converting Elisp code into
 ;; native machine code, resulting in faster execution and improved
@@ -213,24 +215,27 @@ Ensure all libraries are byte-compiled and native-compiled using [compile-angel.
 ;; of your `~/.emacs.d/post-init.el` file, before all other packages.
 (use-package compile-angel
   :demand t
+  :commands (compile-angel-on-load-mode
+             compile-angel-on-save-local-mode
+             compile-angel-on-save-mode)
   :config
   ;; Set `compile-angel-verbose' to nil to disable compile-angel messages.
   ;; (When set to nil, compile-angel won't show which file is being compiled.)
   (setq compile-angel-verbose t)
 
   ;; The following directive prevents compile-angel from compiling your init
-  ;; files. If you choose to remove this push to `compile-angel-excluded-files'
-  ;; and compile your pre/post-init files, ensure you understand the
-  ;; implications and thoroughly test your code. For example, if you're using
-  ;; the `use-package' macro, you'll need to explicitly add:
-  ;; (eval-when-compile (require 'use-package))
-  ;; at the top of your init file.
-  (push "/init.el" compile-angel-excluded-files)
-  (push "/early-init.el" compile-angel-excluded-files)
-  (push "/pre-init.el" compile-angel-excluded-files)
-  (push "/post-init.el" compile-angel-excluded-files)
-  (push "/pre-early-init.el" compile-angel-excluded-files)
-  (push "/post-early-init.el" compile-angel-excluded-files)
+  ;; files. If you choose to remove this push to
+  ;; `compile-angel-excluded-path-suffixes' and compile your pre/post-init
+  ;; files, ensure you understand the implications and thoroughly test your
+  ;; code. For example, if you're using the `use-package' macro, you'll need to
+  ;; explicitly add: (eval-when-compile (require 'use-package)) at the top of
+  ;; your init file.
+  (push "/init.el" compile-angel-excluded-path-suffixes)
+  (push "/early-init.el" compile-angel-excluded-path-suffixes)
+  (push "/pre-init.el" compile-angel-excluded-path-suffixes)
+  (push "/post-init.el" compile-angel-excluded-path-suffixes)
+  (push "/pre-early-init.el" compile-angel-excluded-path-suffixes)
+  (push "/post-early-init.el" compile-angel-excluded-path-suffixes)
 
   ;; A local mode that compiles .el files whenever the user saves them.
   ;; (add-hook 'emacs-lisp-mode-hook #'compile-angel-on-save-local-mode)
@@ -240,6 +245,7 @@ Ensure all libraries are byte-compiled and native-compiled using [compile-angel.
   ;; the mode `compile-angel-on-load-mode' was activated.
   (compile-angel-on-load-mode 1))
 ```
+<!-- post-init.el:end -->
 
 ### Environment Variable Synchronization (Essential for macOS users)
 
@@ -247,12 +253,12 @@ On macOS, GUI applications (launched from the Finder, Dock, or Spotlight) do not
 
 To fix this, add **exec-path-from-shell** to `~/.emacs.d/post-init.el`:
 
+<!-- post-init.el:begin -->
 ```elisp
 (use-package exec-path-from-shell
-  :if (and (or (display-graphic-p) (daemonp))
-           (eq system-type 'darwin)) ; macOS only
   :demand t
-  :functions exec-path-from-shell-initialize
+  :commands exec-path-from-shell-initialize
+  :defines exec-path-from-shell-variables
   :config
   (dolist (var '("TMPDIR"
                  "SSH_AUTH_SOCK" "SSH_AGENT_PID"
@@ -267,68 +273,79 @@ To fix this, add **exec-path-from-shell** to `~/.emacs.d/post-init.el`:
   ;; Initialize
   (exec-path-from-shell-initialize))
 ```
+<!-- post-init.el:end -->
 
 ### File Management & History: recentf, savehist, saveplace, and auto-revert?
 
-The recentf, savehist, saveplace, and auto-revert built-in packages are already configured by *minimal-emacs.d*. All you need to do is activate them by adding the following to `~/.emacs.d/post-init.el`:
+Auto-revert automatically updates the contents of a buffer to reflect changes made to the underlying file on disk:
+
+<!-- post-init.el:begin -->
 ``` emacs-lisp
-;; Auto-revert in Emacs is a feature that automatically updates the
-;; contents of a buffer to reflect changes made to the underlying file
-;; on disk.
-(use-package autorevert
-  :ensure nil
-  :init
-  ;; (setq auto-revert-verbose t)
-  (setq auto-revert-interval 3)
-  (setq auto-revert-remote-files nil)
-  (setq auto-revert-use-notify t)
-  (setq auto-revert-avoid-polling nil)
-  (global-auto-revert-mode 1))
-
-;; Recentf is an Emacs package that maintains a list of recently
-;; accessed files, making it easier to reopen files you have worked on
-;; recently.
-(use-package recentf
-  :ensure nil
-  :init
-  (setq recentf-auto-cleanup (if (daemonp) 300 'never))
-  (setq recentf-exclude
-        (list "\\.tar$" "\\.tbz2$" "\\.tbz$" "\\.tgz$" "\\.bz2$"
-              "\\.bz$" "\\.gz$" "\\.gzip$" "\\.xz$" "\\.zip$"
-              "\\.7z$" "\\.rar$"
-              "COMMIT_EDITMSG\\'"
-              "\\.\\(?:gz\\|gif\\|svg\\|png\\|jpe?g\\|bmp\\|xpm\\)$"
-              "-autoloads\\.el$" "autoload\\.el$"))
-  ;; Enable `recentf-mode'
-  (recentf-mode 1)
-
-  :config
-  ;; A cleanup depth of -90 ensures that `recentf-cleanup' runs before
-  ;; `recentf-save-list', allowing stale entries to be removed before the list
-  ;; is saved by `recentf-save-list', which is automatically added to
-  ;; `kill-emacs-hook' by `recentf-mode'.
-  (add-hook 'kill-emacs-hook #'recentf-cleanup -90))
-
-;; savehist is an Emacs feature that preserves the minibuffer history between
-;; sessions. It saves the history of inputs in the minibuffer, such as commands,
-;; search strings, and other prompts, to a file. This allows users to retain
-;; their minibuffer history across Emacs restarts.
-(use-package savehist
-  :ensure nil
-  :init
-  (setq history-length 300)
-  (setq savehist-autosave-interval 600)
-  (savehist-mode 1))
-
-;; save-place-mode enables Emacs to remember the last location within a file
-;; upon reopening. This feature is particularly beneficial for resuming work at
-;; the precise point where you previously left off.
-(use-package saveplace
-  :ensure nil
-  :init
-  (setq save-place-limit 400)
-  (save-place-mode 1))
+;; Auto-revert is a feature that automatically updates the contents of a buffer
+;; to reflect changes made to the underlying file on disk.
+;; (setq auto-revert-verbose t)
+(setq auto-revert-interval 3)
+(setq auto-revert-remote-files nil)
+(setq auto-revert-use-notify t)
+(setq auto-revert-avoid-polling nil)
+(global-auto-revert-mode 1)
 ```
+<!-- post-init.el:end -->
+
+Recentf maintains a list of recently accessed files, making it easier to reopen files you have worked on recently:
+
+<!-- post-init.el:begin -->
+``` emacs-lisp
+;; Recentf maintains a list of recently accessed files, making it easier to
+;; reopen files you have worked on recently.
+(setq recentf-auto-cleanup (if (daemonp) 300 'never))
+(setq recentf-exclude
+      (list "\\.tar$" "\\.tbz2$" "\\.tbz$" "\\.tgz$" "\\.bz2$"
+            "\\.bz$" "\\.gz$" "\\.gzip$" "\\.xz$" "\\.zip$"
+            "\\.7z$" "\\.rar$"
+            "COMMIT_EDITMSG\\'"
+            "\\.\\(?:gz\\|gif\\|svg\\|png\\|jpe?g\\|bmp\\|xpm\\)$"
+            "-autoloads\\.el$" "autoload\\.el$"))
+(recentf-mode 1)
+
+;; A cleanup depth of -90 ensures that `recentf-cleanup' runs before
+;; `recentf-save-list', allowing stale entries to be removed before the list
+;; is saved by `recentf-save-list', which is automatically added to
+;; `kill-emacs-hook' by `recentf-mode'.
+(add-hook 'kill-emacs-hook
+          (lambda ()
+            (if (fboundp 'recentf-cleanup)
+                (recentf-cleanup)
+              (error "Function recentf-cleanup is not found")))
+          -90)
+```
+<!-- post-init.el:end -->
+
+Savehist preserves the minibuffer history between sessions. It saves the history of inputs in the minibuffer, such as commands, search strings, and other prompts, to a file. This allows users to retain their minibuffer history across Emacs restarts:
+
+<!-- post-init.el:begin -->
+``` emacs-lisp
+;; Savehist preserves the minibuffer history between sessions. It saves the
+;; history of inputs in the minibuffer, such as commands, search strings, and
+;; other prompts, to a file. This allows users to retain their minibuffer
+;; history across Emacs restarts.
+(setq history-length 300)
+(setq savehist-autosave-interval 600)
+(savehist-mode 1)
+```
+<!-- post-init.el:end -->
+
+The `save-place-mode` enables Emacs to remember the last location within a file upon reopening. This feature is beneficial for resuming work at the precise point where you previously left off:
+
+<!-- post-init.el:begin -->
+``` emacs-lisp
+;; save-place-mode enables Emacs to remember the last location within a file
+;; upon reopening. This feature is beneficial for resuming work at
+;; the precise point where you previously left off.
+(setq save-place-limit 400)
+(save-place-mode 1)
+```
+<!-- post-init.el:end -->
 
 ### auto-save-mode (Prevent data loss in case of crashes)
 
@@ -336,6 +353,7 @@ Enabling `auto-save-mode` mitigates the risk of data loss in the event of a cras
 
 To enable autosave, add the following to `~/.emacs.d/post-init.el`:
 
+<!-- post-init.el:begin -->
 ```emacs-lisp
 ;; Enable `auto-save-mode' to prevent data loss. Use `recover-file' or
 ;; `recover-session' to restore unsaved changes.
@@ -347,6 +365,7 @@ To enable autosave, add the following to `~/.emacs.d/post-init.el`:
 ;; Trigger an auto-save 30 seconds of idle time.
 (setq auto-save-timeout 30)
 ```
+<!-- post-init.el:end -->
 
 ### Completion System (Corfu, Vertico, Consult)
 
@@ -357,11 +376,13 @@ To enable autosave, add the following to `~/.emacs.d/post-init.el`:
 ![](https://github.com/minad/corfu/blob/screenshots/popupinfo-dark.png?raw=true)
 
 To configure `corfu` and `cape`, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ``` emacs-lisp
 ;; Corfu enhances in-buffer completion by displaying a compact popup with
 ;; current candidates, positioned either below or above the point. Candidates
 ;; can be selected by navigating up or down.
 (use-package corfu
+  :commands global-corfu-mode
   :init
   ;; Disable Ispell completion function. As an alternative try `cape-dict'.
   (setq text-mode-ispell-word-completion nil)
@@ -378,7 +399,9 @@ To configure `corfu` and `cape`, add the following to `~/.emacs.d/post-init.el`:
 ;; in-buffer completion. It integrates with Corfu or the default completion UI,
 ;; by providing additional backends through completion-at-point-functions.
 (use-package cape
-  :commands (cape-dabbrev cape-file cape-elisp-block)
+  :commands (cape-dabbrev
+             cape-file
+             cape-elisp-block)
   :bind ("C-c p" . cape-prefix-map)
   :init
   ;; Add to the global default value of `completion-at-point-functions' which is
@@ -387,6 +410,7 @@ To configure `corfu` and `cape`, add the following to `~/.emacs.d/post-init.el`:
   (add-hook 'completion-at-point-functions #'cape-file)
   (add-hook 'completion-at-point-functions #'cape-elisp-block))
 ```
+<!-- post-init.el:end -->
 
 **Note:** Setting `corfu-auto` to `t` to enable automatic completion is discouraged for both performance and security reasons. Continuous polling of heavy completion-at-point functions (CAPFs) and external LSP servers on every keystroke introduces latency. More significantly, automatic completion introduces security vulnerabilities when working with untrusted code. This background parsing forces external binaries and language servers to process buffer contents without explicit user intent, creating attack vectors for arbitrary code execution. It is recommended to activate `corfu-auto` only in directories where all files are trusted.
 
@@ -405,10 +429,12 @@ Embark integrates with these tools to provide context-sensitive actions and quic
 ![](https://github.com/minad/consult/blob/screenshots/consult-grep.gif?raw=true)
 
 Add the following to `~/.emacs.d/post-init.el` to set up Vertico, Consult, and Embark:
+<!-- post-init.el:begin -->
 ``` emacs-lisp
 ;; Vertico provides a vertical completion interface, making it easier to
 ;; navigate and select from completion candidates (e.g., when `M-x` is pressed).
 (use-package vertico
+  :commands vertico-mode
   :init
   ;; (setq vertico-scroll-margin 0) ;; Different scroll margin
   ;; (setq vertico-count 20) ;; Show more candidates
@@ -430,6 +456,7 @@ Add the following to `~/.emacs.d/post-init.el` to set up Vertico, Consult, and E
 ;; In addition to that, Marginalia also enhances Vertico by adding rich
 ;; annotations to the completion candidates displayed in Vertico's interface.
 (use-package marginalia
+  :commands marginalia-mode
   ;; Bind `marginalia-cycle' locally in the minibuffer.  To make the binding
   ;; available in the *Completions* buffer, add it to the
   ;; `completion-list-mode-map'.
@@ -438,7 +465,6 @@ Add the following to `~/.emacs.d/post-init.el` to set up Vertico, Consult, and E
 
   ;; The :init section is always executed.
   :init
-
   ;; Marginalia must be activated in the :init section of use-package such that
   ;; the mode gets enabled right away. Note that this forces loading the
   ;; package.
@@ -449,13 +475,16 @@ Add the following to `~/.emacs.d/post-init.el` to set up Vertico, Consult, and E
 ;; improving user efficiency and workflow within Emacs. Together, they create a
 ;; cohesive environment for managing completions and interactions.
 (use-package embark
+  :commands (embark-prefix-help-command
+             embark-act
+             embark-dwim
+             embark-bindings)
   :bind
   (("C-." . embark-act)         ;; pick some comfortable binding
    ("C-;" . embark-dwim)        ;; good alternative: M-.
    ("C-h B" . embark-bindings)) ;; alternative for `describe-bindings'
 
   :init
-
   ;; Optionally replace the key help with a completing-read interface
   (setq prefix-help-command #'embark-prefix-help-command)
 
@@ -479,12 +508,59 @@ Add the following to `~/.emacs.d/post-init.el` to set up Vertico, Consult, and E
                  nil
                  (window-parameters (mode-line-format . none)))))
 
-(use-package embark-consult)
+(use-package embark-consult
+  :after (embark consult))
 
 ;; Consult offers a suite of commands for efficient searching, previewing, and
 ;; interacting with buffers, file contents, and more, improving various tasks.
 
 (use-package consult
+  :commands (consult-fd
+             consult-customize
+             consult-register-window
+             consult-ripgrep
+             consult-bookmark
+             consult-buffer
+             consult-buffer-other-frame
+             consult-buffer-other-tab
+             consult-buffer-other-window
+             consult-complex-command
+             consult-find
+             consult-flymake
+             consult-focus-lines
+             consult-global-mark
+             consult-goto-line
+             consult-grep
+             consult-grep-match
+             consult-history
+             consult-isearch-history
+             consult-keep-lines
+             consult-kmacro
+             consult-line
+             consult-line-multi
+             consult-locate
+             consult-man
+             consult-mark
+             consult-mode-command
+             consult-org-agenda
+             consult-org-heading
+             consult-outline
+             consult-project-buffer
+             consult-recent-file
+             consult-register
+             consult-register-load
+             consult-register-store
+             consult-register-format
+             consult-theme
+             consult-yank-pop
+             consult-yank-from-kill-ring
+             consult-yank-replace
+             consult-imenu
+             consult-info
+             consult-xref)
+  :functions (consult--customize-put
+              consult-narrow-help)
+
   ;; Replace bindings. Lazily loaded by `use-package'.
   :bind (;; C-c bindings in `mode-specific-map'
          ("C-c M-x" . consult-mode-command)
@@ -542,7 +618,6 @@ Add the following to `~/.emacs.d/post-init.el` to set up Vertico, Consult, and E
 
   ;; The :init configuration is always executed (Not lazy)
   :init
-
   ;; Tweak the register preview for `consult-register-load',
   ;; `consult-register-store' and the built-in commands.  This improves the
   ;; register formatting, adds thin separator lines, register sorting and hides
@@ -556,8 +631,8 @@ Add the following to `~/.emacs.d/post-init.el` to set up Vertico, Consult, and E
 
   ;; Configure other variables and modes in the :config section,
   ;; after lazily loading the package.
-  :config
 
+  :config
   ;; Optionally configure preview. The default value
   ;; is 'any, such that any key triggers the preview.
   ;; (setq consult-preview-key 'any)
@@ -583,6 +658,7 @@ Add the following to `~/.emacs.d/post-init.el` to set up Vertico, Consult, and E
   ;; (keymap-set consult-narrow-map (concat consult-narrow-key " ?") #'consult-narrow-help)
 )
 ```
+<!-- post-init.el:end -->
 
 ### Enhancing undo/redo
 
@@ -594,6 +670,7 @@ The default undo system in Emacs has two main issues that undo-fu fixes:
 2. **Accidental over-redo**: When redoing, it's easy to go too far back, past the point where you started the undo, which makes it hard to return to the exact state you wanted to restore.
 
 To install and configure these packages, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```emacs-lisp
 ;; The undo-fu package is a lightweight wrapper around Emacs' built-in undo
 ;; system, providing more convenient undo/redo functionality.
@@ -610,23 +687,25 @@ To install and configure these packages, add the following to `~/.emacs.d/post-i
 ;; The undo-fu-session package complements undo-fu by enabling the saving
 ;; and restoration of undo history across Emacs sessions, even after restarting.
 (use-package undo-fu-session
+  :commands (undo-fu-session-global-mode)
   :init
   (undo-fu-session-global-mode 1))
 ```
+<!-- post-init.el:end -->
 
 ### Changing the default theme
 
 For instance, to switch to a another theme than the default one, add the following to the `~/.emacs.d/post-init.el` file:
 
+<!-- post-init.el:begin -->
 ```emacs-lisp
 (let ((inhibit-redisplay t))
-  ;; Disable all active themes
-  (mapc #'disable-theme custom-enabled-themes)
   ;; Load the built-in theme
-  (load-theme 'modus-operandi t))
+  (load-theme 'modus-vivendi t))
 ```
+<!-- post-init.el:end -->
 
-(If you prefer dark themes, replace `modus-operandi` with `modus-vivendi`.)
+(If you prefer light themes, replace `modus-vivendi` with `modus-operandi`.)
 
 Emacs includes several built-in themes that you can use without installing additional packages:
 
@@ -665,16 +744,37 @@ If you're interested in exploring third-party Emacs themes, consider the followi
 
 Configuring Vim keybindings in Emacs can greatly enhance your editing efficiency if you are accustomed to Vim's modal editing style. Add the following to `~/.emacs.d/post-init.el` to set up [Evil mode](https://github.com/emacs-evil/evil):
 
+<!-- post-init.el:begin -->
 ``` emacs-lisp
 ;; Uncomment the following if you are using undo-fu
 ;; (setq evil-undo-system 'undo-fu)
 
+;; It has to be defined before evil and evil-collection
+(setq evil-want-integration t)
+(setq evil-want-keybinding nil)
+
 ;; Vim emulation
 (use-package evil
+  :demand t
+  :commands (evil-mode
+             evil-select-search-module
+             evil-define-key*
+             evil-set-undo-system)
   :init
-  ;; It has to be defined before evil
-  (setq evil-want-integration t)
-  (setq evil-want-keybinding nil)
+  ;; Enable fine-grained undo behavior
+  (setq evil-want-fine-undo t)
+
+  ;; Allow C-h to delete in insert state
+  (setq evil-want-C-h-delete t)
+
+  ;; Enable C-u to delete back to indentation in insert state
+  (setq evil-want-C-u-delete t)
+
+  ;; Whether Y yanks to the end of the line
+  (setq evil-want-Y-yank-to-eol t)
+
+  ;; Disable wrapping of search around buffer
+  (setq evil-search-wrap nil)
 
   ;; Make :s in visual mode operate only on the actual visual selection
   ;; (character or block), instead of the full lines covered by the selection
@@ -692,30 +792,22 @@ Configuring Vim keybindings in Emacs can greatly enhance your editing efficiency
   (setq evil-move-cursor-back nil)
   ;; Make `v$` exclude the final newline
   (setq evil-v$-excludes-newline t)
-  ;; Enable fine-grained undo behavior
-  (setq evil-want-fine-undo t)
-  ;; Disable wrapping of search around buffer
-  (setq evil-search-wrap nil)
-  ;; Allow C-h to delete in insert state
-  (setq evil-want-C-h-delete t)
-  ;; Enable C-u to delete back to indentation in insert state
-  (setq evil-want-C-u-delete t)
-  ;; Whether Y yanks to the end of the line
-  (setq evil-want-Y-yank-to-eol t)
-
-  ;; Start `evil-mode'
-  (evil-mode 1)
 
   :config
   ;; Occasionally, `evil' fails to respect `evil-search-module' when it is
   ;; defined inside the :custom block. This fix ensures the search module
   ;; is correctly set to `evil-search'.
   (setq evil-search-module 'evil-search)
-  (evil-select-search-module 'evil-search-module 'evil-search))
+  (evil-select-search-module 'evil-search-module 'evil-search)
+
+  ;; Start `evil-mode'
+  (evil-mode 1))
 
 (use-package evil-collection
+  :demand t
   :after evil
-  :init
+  :commands evil-collection-init
+  :config
   ;; It has to be defined before evil-collection
   (setq evil-collection-setup-minibuffer t)
   (evil-collection-init))
@@ -729,20 +821,25 @@ Configuring Vim keybindings in Emacs can greatly enhance your editing efficiency
   :commands (goto-last-change
              goto-last-change-reverse))
 ```
+<!-- post-init.el:end -->
 
 You can also install the [vim-tab-bar](https://github.com/jamescherti/vim-tab-bar.el) package to enhance the built-in Emacs tab-bar with a minimalist, Vim-inspired design that automatically adapts to the active Emacs theme. Beyond its Vim-inspired design, the *vim-tab-bar* package is valued by users who prioritize theme consistency, as it integrates the Emacs tab-bar with any Emacs theme, producing a visually coherent and polished interface:
+<!-- post-init.el:begin -->
 ``` emacs-lisp
 ;; Give Emacs tab-bar a style similar to Vim's
 (use-package vim-tab-bar
+  :commands vim-tab-bar-mode
   :init
   (vim-tab-bar-mode 1))
 ```
+<!-- post-init.el:end -->
 
 ![](https://raw.githubusercontent.com/jamescherti/vim-tab-bar.el/main/.screenshots/emacs-tab-like-vim.png)
 
 *(The screenshot above showcases how vim-tab-bar modifies the built-in Emacs tab-bar.)*
 
 The `evil-surround` package simplifies handling surrounding characters, such as parentheses, brackets, quotes, etc. It provides key bindings to easily add, change, or delete these surrounding characters in pairs. For instance, you can surround the currently selected text with double quotes in visual state using `S"` or `gS"`:
+<!-- post-init.el:begin -->
 ``` emacs-lisp
 ;; The evil-surround package simplifies handling surrounding characters, such as
 ;; parentheses, brackets, quotes, etc. It provides key bindings to easily add,
@@ -751,7 +848,9 @@ The `evil-surround` package simplifies handling surrounding characters, such as 
 ;; using S" or gS".
 (use-package evil-surround
   :after evil
-  :init
+  :demand t
+  :commands global-evil-surround-mode
+  :config
   (setq evil-surround-pairs-alist
         '((?\( . ("(" . ")"))
           (?\[ . ("[" . "]"))
@@ -763,21 +862,9 @@ The `evil-surround` package simplifies handling surrounding characters, such as 
 
           (?< . ("<" . ">"))
           (?> . ("<" . ">"))))
-  :config
   (global-evil-surround-mode 1))
 ```
-
-You can also add the following code to enable commenting and uncommenting by pressing `gcc` in normal mode and `gc` in visual mode (thanks you to the Reddit user u/mistakenuser for this contribution, which replaces the evil-commentary package):
-``` emacs-lisp
-;; The following code enables commenting and uncommenting by pressing gcc in
-;; normal mode and gc in visual mode.
-(with-eval-after-load "evil"
-  (evil-define-operator my-evil-comment-or-uncomment (beg end)
-    "Toggle comment for the region between BEG and END."
-    (interactive "<r>")
-    (comment-or-uncomment-region beg end))
-  (evil-define-key 'normal 'global (kbd "gc") 'my-evil-comment-or-uncomment))
-```
+<!-- post-init.el:end -->
 
 ### Persisting and Restoring all buffers, windows/split, tab-bar, frames...
 
@@ -788,6 +875,7 @@ With **easysession**, your Emacs setup is restored automatically when you restar
 Easysession also supports extensions, enabling the restoration of Magit buffers and the scratch buffer. Custom extensions can also be created to extend its functionality.
 
 To configure **easysession**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ``` emacs-lisp
 ;; The easysession Emacs package is a session manager for Emacs that can persist
 ;; and restore file editing buffers, indirect buffers/clones, Dired buffers,
@@ -798,6 +886,14 @@ To configure **easysession**, add the following to `~/.emacs.d/post-init.el`:
 (use-package easysession
   ;; ':demand t' ensures the package is loaded immediately upon startup
   :demand t
+  :commands (easysession-switch-to
+             easysession-save
+             easysession-switch-to-and-restore-geometry
+             easysession-rename
+             easysession-reset
+             easysession-unload
+             easysession-delete
+             easysession-setup)
 
   :config
   ;; Key mappings
@@ -833,12 +929,14 @@ To configure **easysession**, add the following to `~/.emacs.d/post-init.el`:
   ;; - To save the session at regular intervals, and when Emacs exits.
   (easysession-setup))
 ```
+<!-- post-init.el:end -->
 
 ### Configuring markdown-mode (e.g., README.md syntax)
 
 The [markdown-mode](https://github.com/jrblevin/markdown-mode) package provides a major mode for Emacs for syntax highlighting, editing commands, and preview support for Markdown documents. It supports core Markdown syntax as well as extensions like GitHub Flavored Markdown (GFM).
 
 To configure **markdown-mode**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```elisp
 ;; The markdown-mode package provides a major mode for Emacs for syntax
 ;; highlighting, editing commands, and preview support for Markdown documents.
@@ -856,10 +954,12 @@ To configure **markdown-mode**, add the following to `~/.emacs.d/post-init.el`:
   (:map markdown-mode-map
         ("C-c C-e" . markdown-do)))
 ```
+<!-- post-init.el:end -->
 
 This configuration sets up `markdown-mode` with deferred loading to improve startup performance. The `:commands` and `:mode` keywords ensure that the mode is loaded only when needed-for example, when opening `.md`, `.markdown`, or `README.md` files. Files named `README.md` are specifically associated with `gfm-mode`, which is for GitHub Flavored Markdown syntax. The `markdown-command` variable is set to `"multimarkdown"` to specify the Markdown processor used for previews and exports. Additionally, a keybinding (`C-c C-e`) is defined in `markdown-mode-map` to invoke `markdown-do`, which can be customized to perform common Markdown-related actions.
 
 **Table of contents:** To generate a table of contents when editing Markdown files, add the following to your `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```elisp
 ;; Automatically generate a table of contents when editing Markdown files
 (use-package markdown-toc
@@ -867,9 +967,10 @@ This configuration sets up `markdown-mode` with deferred loading to improve star
              markdown-toc-generate-or-refresh-toc
              markdown-toc-delete-toc
              markdown-toc--toc-already-present-p)
-  :init
-  (setq markdown-toc-header-toc-title "**Table of Contents**"))
+  :custom
+  (markdown-toc-header-toc-title "**Table of Contents**"))
 ```
+<!-- post-init.el:end -->
 
 Once installed:
 
@@ -901,9 +1002,11 @@ With Kirigami, folding key bindings only need to be configured **once**. After t
 - `kirigami-toggle-fold`: Toggle the fold at point.
 
 To configure **kirigami**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```elisp
 (use-package kirigami
-  :commands (kirigami-open-fold
+  :commands (kirigami-global-mode
+             kirigami-open-fold
              kirigami-open-fold-rec
              kirigami-close-fold
              kirigami-toggle-fold
@@ -931,6 +1034,7 @@ To configure **kirigami**, add the following to `~/.emacs.d/post-init.el`:
 ;;   (define-key evil-normal-state-map "zr" 'kirigami-open-folds)
 ;;   (define-key evil-normal-state-map "zm" 'kirigami-close-folds))
 ```
+<!-- post-init.el:end -->
 
 With Kirigami, folding key bindings only need to be configured **once**. After that, the same keys work consistently across all supported major and minor modes, providing a unified and predictable experience for opening and closing folds.
 
@@ -947,6 +1051,7 @@ Alternatively, `hs-minor-mode` offers basic code folding for blocks defined by c
 
 For example, to enable `outline-minor-mode`:
 
+<!-- post-init.el:begin -->
 ``` emacs-lisp
 ;; The built-in outline-minor-mode provides structured code folding in modes
 ;; such as Emacs Lisp and Python, allowing users to collapse and expand sections
@@ -974,8 +1079,10 @@ For example, to enable `outline-minor-mode`:
 (add-hook 'markdown-mode-hook #'outline-minor-mode)
 (add-hook 'diff-mode-hook #'outline-minor-mode)
 ```
+<!-- post-init.el:end -->
 
 To enable `hs-minor-mode`, which is ideal for C-style languages and others that use braces `{}`:
+<!-- post-init.el:begin -->
 ```elisp
 (add-hook 'c-mode-hook #'hs-minor-mode)
 (add-hook 'c++-mode-hook #'hs-minor-mode)
@@ -983,10 +1090,12 @@ To enable `hs-minor-mode`, which is ideal for C-style languages and others that 
 (add-hook 'sh-mode-hook #'hs-minor-mode)
 (add-hook 'html-mode-hook #'hs-minor-mode)
 ```
+<!-- post-init.el:end -->
 
 #### outline-indent-minor-mode: Folding based on indentation levels
 
 For folding based on indentation levels, the **[outline-indent](https://github.com/jamescherti/outline-indent.el)** Emacs package provides a minor mode that enables folding according to the indentation structure:
+<!-- post-init.el:begin -->
 ```elisp
 ;; The outline-indent Emacs package provides a minor mode that enables code
 ;; folding based on indentation levels.
@@ -1012,12 +1121,14 @@ For folding based on indentation levels, the **[outline-indent](https://github.c
 ;; Haskell
 (add-hook 'haskell-mode-hook #'outline-indent-minor-mode)
 ```
+<!-- post-init.el:end -->
 
 ![](https://raw.githubusercontent.com/jamescherti/outline-indent.el/main/.images/screenshot2.png)
 
 #### treesit-fold
 
 It is also recommended to install [treesit-fold](https://github.com/emacs-tree-sitter/treesit-fold), which provides intelligent code folding by using the structural understanding of the built-in tree-sitter parser. Unlike traditional folding methods that rely on regular expressions or indentation, treesit-fold uses the actual syntax tree of the code to accurately identify foldable regions such as functions, classes, comments, and documentation strings. This allows for faster and more precise folding behavior that respects the grammar of the programming language, ensuring that fold boundaries are always syntactically correct even in complex or nested code structures.
+<!-- post-init.el:begin -->
 ```elisp
 ;; Intelligent code folding by using the structural understanding of the
 ;; built-in tree-sitter parser. Unlike traditional folding methods that rely on
@@ -1056,6 +1167,7 @@ It is also recommended to install [treesit-fold](https://github.com/emacs-tree-s
 (add-hook 'html-ts-mode-hook #'treesit-fold-mode)
 (add-hook 'bash-ts-mode-hook #'treesit-fold-mode)
 ```
+<!-- post-init.el:end -->
 
 ### Asynchronous code formatting without cursor disruption
 
@@ -1066,6 +1178,7 @@ Apheleia solves both problems across all languages, replacing language-specific 
 To maintain cursor stability, Apheleia generates an RCS patch, applies it selectively, and employs a dynamic programming algorithm to reposition the cursor if necessary. If the formatting alters the vertical position of the cursor in the window, Apheleia adjusts the scroll position to preserve visual continuity across all displayed instances of the buffer. This allows enjoying automated code formatting without sacrificing editor responsiveness or usability.
 
 To configure **apheleia**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```elisp
 ;; Apheleia is an Emacs package designed to run code formatters (e.g., Shfmt,
 ;; Black and Prettier) asynchronously without disrupting the cursor position.
@@ -1074,6 +1187,7 @@ To configure **apheleia**, add the following to `~/.emacs.d/post-init.el`:
              apheleia-global-mode)
   :hook ((prog-mode . apheleia-mode)))
 ```
+<!-- post-init.el:end -->
 
 ### Context-aware 'go to definition' functionality for 50+ programming languages
 
@@ -1082,6 +1196,7 @@ The [dumb-jump](https://github.com/jacktasia/dumb-jump) package provides context
 Unlike more sophisticated language-aware tools (e.g., eglot or lsp-mode), `dumb-jump' does not parse code semantically, which makes it lightweight and fast, but sometimes less precise. It integrates with popular navigation packages like `xref', allowing users to jump to definitions or references.
 
 To configure **dumb-jump**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```elisp
 (use-package dumb-jump
   :commands dumb-jump-xref-activate
@@ -1113,6 +1228,7 @@ To configure **dumb-jump**, add the following to `~/.emacs.d/post-init.el`:
     (setq dumb-jump-force-searcher 'rg)
     (setq dumb-jump-prefer-searcher 'rg)))
 ```
+<!-- post-init.el:end -->
 
 ### Efficient template expansion with snippets
 
@@ -1123,6 +1239,7 @@ The [yasnippet-snippets](https://github.com/AndreaCrotti/yasnippet-snippets) pac
 (NOTE: Users of UltiSnips, a popular snippet engine for Vim, can export their snippets to YASnippet format using the tool [ultyas](https://github.com/jamescherti/ultyas))
 
 
+<!-- post-init.el:begin -->
 ```elisp
 ;; The official collection of snippets for yasnippet.
 (use-package yasnippet-snippets)
@@ -1133,6 +1250,7 @@ The [yasnippet-snippets](https://github.com/AndreaCrotti/yasnippet-snippets) pac
 ;; can include placeholders, fields, and dynamic content.
 (use-package yasnippet
   :after yasnippet-snippets
+  :commands yas-global-mode
   :init
   (setq yas-also-auto-indent-first-line t)  ; Indent first line of snippet
   (setq yas-also-indent-empty-lines t)
@@ -1147,6 +1265,7 @@ The [yasnippet-snippets](https://github.com/AndreaCrotti/yasnippet-snippets) pac
 
   (yas-global-mode 1))
 ```
+<!-- post-init.el:end -->
 
 ### Automatic removal of trailing whitespace on save
 
@@ -1155,6 +1274,7 @@ The [yasnippet-snippets](https://github.com/AndreaCrotti/yasnippet-snippets) pac
 The [stripspace](https://github.com/jamescherti/stripspace.el) Emacs package provides `stripspace-local-mode`, a minor mode that automatically removes trailing whitespace and blank lines at the end of the buffer when saving.
 
 To enable **stripspace** and automatically delete trailing whitespace, add the following configuration to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```elisp
 ;; The stripspace Emacs package provides stripspace-local-mode, a minor mode
 ;; that automatically removes trailing whitespace and blank lines at the end of
@@ -1182,6 +1302,7 @@ To enable **stripspace** and automatically delete trailing whitespace, add the f
   ;; editing experience without affecting cursor placement.
   (setq stripspace-restore-column t))
 ```
+<!-- post-init.el:end -->
 
 ### Highlighting uncommitted changes in the buffer margin (e.g., Git changes)
 
@@ -1190,6 +1311,7 @@ The [diff-hl](https://github.com/dgutov/diff-hl) package highlights uncommitted 
 ![](https://raw.githubusercontent.com/dgutov/diff-hl/refs/heads/master/screenshot.png)
 
 To configure the *diff-hl* package, add the following to your `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```elisp
 (use-package diff-hl
   :commands (diff-hl-mode
@@ -1201,12 +1323,14 @@ To configure the *diff-hl* package, add the following to your `~/.emacs.d/post-i
   (setq diff-hl-update-async t)  ; Do not block Emacs
   (setq diff-hl-global-modes '(not pdf-view-mode image-mode)))
 ```
+<!-- post-init.el:end -->
 
 ### Configuring org-mode
 
 Org mode is a major mode designed for organizing notes, planning, task management, and authoring documents using plain text with a simple and expressive markup syntax. It supports hierarchical outlines, TODO lists, scheduling, deadlines, time tracking, and exporting to multiple formats including HTML, LaTeX, PDF, and Markdown.
 
 To configure **org-mode**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```elisp
 ;; Org mode is a major mode designed for organizing notes, planning, task
 ;; management, and authoring documents using plain text with a simple and
@@ -1214,31 +1338,40 @@ To configure **org-mode**, add the following to `~/.emacs.d/post-init.el`:
 ;; scheduling, deadlines, time tracking, and exporting to multiple formats
 ;; including HTML, LaTeX, PDF, and Markdown.
 (use-package org
-  :commands (org-mode org-version)
+  :commands (org-mode
+             org-version)
   :mode
   ("\\.org\\'" . org-mode)
   :init
   (setq org-hide-leading-stars t)
   (setq org-startup-indented t)
   (setq org-adapt-indentation nil)
-  (setq org-edit-src-content-indentation 0)
+
+  (setq org-src-content-indentation 0)
+  (with-suppressed-warnings ((obsolete org-edit-src-content-indentation))
+    (setq org-edit-src-content-indentation 0))
+
   ;; (setq org-fontify-done-headline t)
   ;; (setq org-fontify-todo-headline t)
   ;; (setq org-fontify-whole-heading-line t)
   ;; (setq org-fontify-quote-and-verse-blocks t)
   (setq org-startup-truncated t))
 ```
+<!-- post-init.el:end -->
 
 The `org-appear` package temporarily reveals normally hidden elements (such as emphasis markers, links, or entities) when the cursor enters them, and hides them again when the cursor leaves. To configure **org-appear**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```elisp
 (use-package org-appear
   :commands org-appear-mode
   :hook (org-mode . org-appear-mode))
 ```
+<!-- post-init.el:end -->
 
 ### Configuring LSP Servers with Eglot (built-in)
 
 To set up Language Server Protocol (LSP) servers using Eglot, you can configure it, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ``` emacs-lisp
 ;; Set up the Language Server Protocol (LSP) servers using Eglot.
 (use-package eglot
@@ -1246,6 +1379,7 @@ To set up Language Server Protocol (LSP) servers using Eglot, you can configure 
   :commands (eglot-ensure
              eglot-format-buffer))
 ```
+<!-- post-init.el:end -->
 
 Here is an example of how to configure Eglot to enable or disable certain options for the `pylsp` server in Python development. (Note that a third-party tool, [python-lsp-server](https://github.com/python-lsp/python-lsp-server), must be installed):
 
@@ -1285,8 +1419,10 @@ Beyond performance, *buffer-terminator* provides other benefits. For instance, i
 
 To configure **buffer-terminator**, add the following to `~/.emacs.d/post-init.el`:
 
+<!-- post-init.el:begin -->
 ```emacs-lisp
 (use-package buffer-terminator
+  :commands buffer-terminator-mode
   :init
   ;; Enable/Disable verbose mode to log buffer cleanup events
   (setq buffer-terminator-verbose nil)
@@ -1301,6 +1437,7 @@ To configure **buffer-terminator**, add the following to `~/.emacs.d/post-init.e
 
   (buffer-terminator-mode 1))
 ```
+<!-- post-init.el:end -->
 
 (By default, *buffer-terminator* automatically determines which buffers are safe to terminate. However, if you need to define specific rules for keeping or terminating certain buffers, you can configure them using `buffer-terminator-rules-alist`.)
 
@@ -1311,6 +1448,7 @@ The [treemacs](https://github.com/Alexander-Miller/treemacs) package is a file a
 ![](https://raw.githubusercontent.com/Alexander-Miller/treemacs/refs/heads/master/screenshots/screenshot.png)
 
 To configure **treemacs**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```elisp
 ;; A file and project explorer for Emacs that displays a structured tree
 ;; layout, similar to file browsers in modern IDEs. It functions as a sidebar
@@ -1323,7 +1461,12 @@ To configure **treemacs**, add the following to `~/.emacs.d/post-init.el`:
              treemacs-select-directory
              treemacs-bookmark
              treemacs-find-file
-             treemacs-find-tag)
+             treemacs-find-tag
+             treemacs-hide-gitignored-files-mode
+             treemacs-git-mode
+             treemacs-follow-mode
+             treemacs-filewatch-mode
+             treemacs-fringe-indicator-mode)
 
   :bind
   (:map global-map
@@ -1426,12 +1569,14 @@ To configure **treemacs**, add the following to `~/.emacs.d/post-init.el`:
 ;;
 ;; (treemacs-start-on-boot)
 ```
+<!-- post-init.el:end -->
 
 ### A better Emacs *help* buffer
 
 [Helpful](https://github.com/Wilfred/helpful) is an alternative to the built-in Emacs help that provides much more contextual information.
 
 To configure **helpful**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```emacs-lisp
 ;; Helpful is an alternative to the built-in Emacs help that provides much more
 ;; contextual information.
@@ -1451,6 +1596,7 @@ To configure **helpful**, add the following to `~/.emacs.d/post-init.el`:
   :init
   (setq helpful-max-buffers 7))
 ```
+<!-- post-init.el:end -->
 
 ### Efficient jumps
 
@@ -1459,6 +1605,7 @@ The [avy](https://github.com/abo-abo/avy) package is a navigation framework desi
 It operates by generating a dynamic, temporary mapping: upon invocation, such as with the command `avy-goto-char` or `avy-goto-char-2`, the user inputs a target character, and `avy` highlights all visible instances on the screen with unique key sequences. Typing the short sequence corresponding to the desired location instantly moves the point directly there.
 
 To configure **avy**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```elisp
 (use-package avy
   :commands (avy-goto-char
@@ -1467,6 +1614,7 @@ To configure **avy**, add the following to `~/.emacs.d/post-init.el`:
   :init
   (global-set-key (kbd "C-'") 'avy-goto-char-2))
 ```
+<!-- post-init.el:end -->
 
 The author recommends using `avy-goto-char-2` (typically bound to `C-'`). Upon invocation, *avy* prompts the user to input a two-character sequence. Subsequently, all visible instances of this sequence are highlighted with unique, concise labels (e.g., single letters or numbers). The user then simply presses the key corresponding to the desired label, and *avy* instantly transports the cursor to that specific occurrence.
 
@@ -1480,6 +1628,7 @@ This [bufferfile.el](https://github.com/jamescherti/bufferfile.el) package provi
 The functions above also ensures that any modified buffers are saved prior to executing operations like renaming, deleting, or copying.
 
 To configure **bufferfile**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```elisp
 (use-package bufferfile
   :commands (bufferfile-copy
@@ -1495,6 +1644,7 @@ To configure **bufferfile**, add the following to `~/.emacs.d/post-init.el`:
   ;; Specifies the action taken after deleting a file and killing its buffer.
   (setq bufferfile-delete-switch-to 'parent-directory))
 ```
+<!-- post-init.el:end -->
 
 **The *bufferfile* package overcomes limitations in Emacs' built-in functions:**
 
@@ -1506,6 +1656,7 @@ To configure **bufferfile**, add the following to `~/.emacs.d/post-init.el`:
 ### Enhancing the Elisp development experience
 
 To enhance the Elisp development experience, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```emacs-lisp
 ;; Enables automatic indentation of code while typing
 (use-package aggressive-indent
@@ -1519,8 +1670,10 @@ To enhance the Elisp development experience, add the following to `~/.emacs.d/po
   :hook
   (emacs-lisp-mode . highlight-defined-mode))
 ```
+<!-- post-init.el:end -->
 
 Other optional packages that may be useful include:
+<!-- post-init.el:begin -->
 ```emacs-lisp
 ;; Prevent parenthesis imbalance
 (use-package paredit
@@ -1553,6 +1706,7 @@ Other optional packages that may be useful include:
              elisp-refs-special
              elisp-refs-symbol))
 ```
+<!-- post-init.el:end -->
 
 ### Inhibiting the mouse
 
@@ -1563,6 +1717,7 @@ This package is useful for users who want to disable the mouse to:
 - Reinforce a keyboard-centric workflow by discouraging reliance on the mouse for navigation.
 
 To configure **inhibit-mouse**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```emacs-lisp
 ;; This package is useful for users who want to disable the mouse to:
 ;; - Prevent accidental clicks or cursor movements that may unexpectedly change
@@ -1570,22 +1725,26 @@ To configure **inhibit-mouse**, add the following to `~/.emacs.d/post-init.el`:
 ;; - Reinforce a keyboard-centric workflow by discouraging reliance on the mouse
 ;;   for navigation.
 (use-package inhibit-mouse
+  :commands inhibit-mouse-mode
   :init
   (if (daemonp)
       (add-hook 'server-after-make-frame-hook #'inhibit-mouse-mode)
     (inhibit-mouse-mode 1)))
 ```
+<!-- post-init.el:end -->
 
 NOTE: `inhibit-mouse-mode` allows users to disable and re-enable mouse functionality, giving them the flexibility to use the mouse when needed.
 
 ### Showing the tab-bar
 
 Configure the `tab-bar-show` variable to 1 to display the tab bar exclusively when multiple tabs are open:
+<!-- post-init.el:begin -->
 ```elisp
 ;; Configure the `tab-bar-show` variable to 1 to display the tab bar exclusively
 ;; when multiple tabs are open:
 (setopt tab-bar-show 1)
 ```
+<!-- post-init.el:end -->
 
 ### Offline Dictionary
 
@@ -1595,6 +1754,7 @@ This package enables Emacs to function as an offline dictionary.
 
 To enable *quick-sdcv*, add the following to your `~/.emacs.d/post-init.el`:
 
+<!-- post-init.el:begin -->
 ```emacs-lisp
 (use-package quick-sdcv
   :commands (quick-sdcv-search-at-point
@@ -1618,6 +1778,7 @@ To enable *quick-sdcv*, add the following to your `~/.emacs.d/post-init.el`:
   ;; You can then unfold the dictionaries you want to read.
   (setq quick-sdcv-fold-on-search t))
 ```
+<!-- post-init.el:end -->
 
 Here are the main interactive functions:
 - `M-x quick-sdcv-search-at-point`: Searches the word around the cursor and displays the result in a buffer.
@@ -1659,12 +1820,14 @@ This package also facilitates grouping buffers into categories, allowing buffers
 This category-based behavior can be further customized by assigning a function to the `persist-text-scale-buffer-category-function` variable. The function determines how buffers are categorized by returning a category identifier (string) based on the buffer's context. Buffers within the same category will share the same text scale.
 
 To configure the *persist-text-scale* package, add the following to your `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```elisp
 (use-package persist-text-scale
+  :commands persist-text-scale-mode
   :init
-  (setq text-scale-mode-step 1.07)
   (persist-text-scale-mode 1))
 ```
+<!-- post-init.el:end -->
 
 ### A Faster Terminal Emulator
 
@@ -1733,6 +1896,7 @@ The Emacs server allows external programs such as `emacsclient` to connect to a 
 
 To start the Emacs server after initialization, add the following form to your `~/.emacs.d/post-init.el`:
 
+<!-- post-init.el:begin -->
 ```elisp
 ;; The Emacs server allows external programs such as `emacsclient' to connect to
 ;; a single running instance of Emacs. This makes it possible to open files in
@@ -1747,6 +1911,8 @@ To start the Emacs server after initialization, add the following form to your `
 (use-package server
   :ensure nil
   :if (not (daemonp))
+  :commands (server-running-p
+             server-start)
   :preface
   (defun my-server-start ()
     "Start the Emacs server if no server process is currently active."
@@ -1756,6 +1922,7 @@ To start the Emacs server after initialization, add the following form to your `
   ;; Defer starting the server until after Emacs has finished initializing
   (add-hook 'emacs-startup-hook #'my-server-start))
 ```
+<!-- post-init.el:end -->
 
 This configuration safely checks that Emacs is not running as a daemon and ensures that no existing server process is active, preventing conflicts.
 
@@ -1780,17 +1947,15 @@ In Emacs, customization variables modified via the UI (e.g., `M-x customize`) ar
 1. Read the following article from the same author: [Essential Emacs Packages for Efficient Software Development and Text Editing](https://www.jamescherti.com/essential-emacs-packages/)
 
 2. You can also add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```emacs-lisp
 ;;; Enable automatic insertion and management of matching pairs of characters
 ;;; (e.g., (), {}, "") globally using `electric-pair-mode'.
 (use-package elec-pair
   :ensure nil
+  :commands electric-pair-mode
   :init
   (electric-pair-mode 1))
-
-;; Set the fringes to match the pixel height of a character. This ensures the
-;; fringe is wide enough, scaling dynamically with the current font size.
-(fringe-mode (frame-char-width))
 
 ;; When Delete Selection mode is enabled, typed text replaces the selection
 ;; if the selection is active.
@@ -1810,14 +1975,16 @@ In Emacs, customization variables modified via the UI (e.g., `M-x customize`) ar
 ;; Set the maximum level of syntax highlighting for Tree-sitter modes
 (setq treesit-font-lock-level 4)
 
-(use-package which-key
-  :ensure nil
-  :init
-  (setq which-key-idle-delay 1.5)
-  (setq which-key-idle-secondary-delay 0.25)
-  (setq which-key-add-column-padding 1)
-  (setq which-key-max-description-length 40)
-  (which-key-mode 1))
+;; (use-package which-key
+;;   :if (>= emacs-major-version 30)
+;;   :ensure nil
+;;   :commands which-key-mode
+;;   :init
+;;   (setq which-key-idle-delay 1.5)
+;;   (setq which-key-idle-secondary-delay 0.25)
+;;   (setq which-key-add-column-padding 1)
+;;   (setq which-key-max-description-length 40)
+;;   (which-key-mode 1))
 
 (unless (and (eq window-system 'mac)
              (bound-and-true-p mac-carbon-version-string))
@@ -1857,7 +2024,10 @@ In Emacs, customization variables modified via the UI (e.g., `M-x customize`) ar
 
 (setq uniquify-buffer-name-style 'reverse)
 (setq uniquify-separator "•")
-(setq uniquify-after-kill-buffer-p t)
+
+(setq uniquify-after-kill-buffer-flag t)
+(with-suppressed-warnings ((obsolete uniquify-after-kill-buffer-p))
+  (setq uniquify-after-kill-buffer-p t))
 
 ;; Window dividers separate windows visually. Window dividers are bars that can
 ;; be dragged with the mouse, thus allowing you to easily resize adjacent
@@ -1871,7 +2041,7 @@ In Emacs, customization variables modified via the UI (e.g., `M-x customize`) ar
 ;; Dired buffers: Automatically hide file details (permissions, size,
 ;; modification date, etc.) and all the files in the `dired-omit-files' regular
 ;; expression for a cleaner display.
-(add-hook 'dired-mode-hook #'dired-hide-details-mode)
+(add-hook 'dired-mode-hook 'dired-hide-details-mode)
 
 ;; Hide files from dired
 (setq dired-omit-files (concat "\\`[.]\\'"
@@ -1884,7 +2054,7 @@ In Emacs, customization variables modified via the UI (e.g., `M-x customize`) ar
                                "\\|^\\.project\\(?:ile\\)?\\'"
                                "\\|^flycheck_.*"
                                "\\|^flymake_.*"))
-(add-hook 'dired-mode-hook #'dired-omit-mode)
+(add-hook 'dired-mode-hook 'dired-omit-mode)
 
 ;; dired: Group directories first
 (with-eval-after-load 'dired
@@ -1925,6 +2095,7 @@ In Emacs, customization variables modified via the UI (e.g., `M-x customize`) ar
 ;; risky configurations are silently ignored.
 (setq enable-local-variables :safe)
 ```
+<!-- post-init.el:end -->
 
 It is also recommended to read the following articles:
 - [Automating Table of Contents Update for Markdown Documents (e.g., README.md)](https://www.jamescherti.com/emacs-markdown-table-of-contents-update-before-save/)
@@ -1935,6 +2106,7 @@ It is also recommended to read the following articles:
 The following additional file types may be enabled to extend language support beyond the core set.
 
 These modes are optional and can be added selectively to `~/.emacs.d/post-init.el`, depending on the languages and formats commonly encountered in a given workflow.
+<!-- post-init.el:begin -->
 ```elisp
 ;; Support for Git files (.gitconfig, .gitignore, .gitattributes...)
 (use-package git-modes
@@ -1961,7 +2133,8 @@ These modes are optional and can be added selectively to `~/.emacs.d/post-init.e
 ;; automatic insertion of matching closing tags.
 (use-package sgml-mode
   :ensure nil
-  :commands (sgml-mode sgml-electric-tag-pair-mode)
+  :commands (sgml-mode
+             sgml-electric-tag-pair-mode)
   :hook ((html-mode mhtml-mode) . sgml-electric-tag-pair-mode))
 
 ;; Support for YAML files.
@@ -2078,6 +2251,7 @@ These modes are optional and can be added selectively to `~/.emacs.d/post-init.e
 ;;   :commands haskell-mode
 ;;   :mode ("\\.hs\\'" . haskell-mode))
 ```
+<!-- post-init.el:end -->
 
 ### Auto save buffers
 
@@ -2093,9 +2267,12 @@ By default, `buffer-guardian-mode` saves file-visiting buffers when:
 In addition to regular file-visiting buffers, `buffer-guardian-mode` also handles specialized editing buffers used for inline code blocks, such as `org-src` (for Org mode) and `edit-indirect` (commonly used for Markdown source code blocks). These temporary buffers are linked to an underlying parent buffer. Automatically saving them ensures that modifications made within these isolated code environments are correctly propagated back to the original Org or Markdown file.
 
 To configure the *buffer-guardian* package, add the following to your `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```elisp
 (use-package buffer-guardian
-  :init
+  :demand t
+  :commands buffer-guardian-mode
+  :config
   ;; When non-nil, include remote files in the auto-save process
   (setq buffer-guardian-inhibit-saving-remote-files t)
 
@@ -2116,6 +2293,7 @@ To configure the *buffer-guardian* package, add the following to your `~/.emacs.
 
   (buffer-guardian-mode 1))
 ```
+<!-- post-init.el:end -->
 
 ### Jump between matching syntactic text objects, such as HTML tags, conditional blocks (if/then/else), and paired parentheses
 
@@ -2124,6 +2302,7 @@ To configure the *buffer-guardian* package, add the following to your `~/.emacs.
 The [evil-matchit](https://github.com/redguardtoo/evil-matchit/) package is an extensible package that allows jumping between matching syntactic pairs. It provides out-of-the-box support for a wide array of syntaxes, ranging from Python indentation blocks and Bash shell scripting constructs to Git merge conflicts. Although designed to integrate cleanly with `evil-mode`, the package operates entirely independently and offers native commands for standard usage. Additionally, it features an accessible Elisp API, enabling developers to quickly write custom matching rules and integrate third-party jump functions for any unsupported languages.
 
 To configure the `evil-matchit` package, add the following to your `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
 ```elisp
 ;; The `evil-matchit' package is a extensible package that allows jumping
 ;; between matching syntactic pairs. It provides out-of-the-box support for a
@@ -2153,15 +2332,18 @@ To configure the `evil-matchit` package, add the following to your `~/.emacs.d/p
   ;; we must manually associate the new tree-sitter modes with their respective
   ;; matching rules until the package incorporates them natively.
   (when (fboundp 'evilmi-load-plugin-rules)
+    (when (> emacs-major-version 30)
+      (evilmi-load-plugin-rules '(php-ts-mode) '(simple template html))
+      (evilmi-load-plugin-rules '(lua-ts-mode) '(simple script)))
+
     (evilmi-load-plugin-rules '(cmake-ts-mode) '(cmake))
     (evilmi-load-plugin-rules '(c-ts-mode c++-ts-mode) '(c simple))
     (evilmi-load-plugin-rules '(bash-ts-mode) '(simple sh))
     (evilmi-load-plugin-rules '(css-ts-mode) '(simple))
-    (evilmi-load-plugin-rules '(php-ts-mode) '(simple template html))
-    (evilmi-load-plugin-rules '(lua-ts-mode) '(simple script))
     (evilmi-load-plugin-rules '(python-ts-mode) '(simple python))
     (evilmi-load-plugin-rules '(yaml-ts-mode) '(simple yaml))))
 ```
+<!-- post-init.el:end -->
 
 ## Customizations: Before init (File: pre-init.el)
 
@@ -2173,16 +2355,13 @@ NOTE: Using `straight.el` or Elpaca is **optional**. Emacs already has a built-i
 
 Elpaca is a modern, asynchronous package manager for Emacs designed to be a drop-in replacement for `package.el` and `straight.el`, with enhanced performance and flexibility. Unlike traditional Emacs package managers, Elpaca installs packages asynchronously, allowing Emacs to remain responsive during installation and updates.
 
-Add to `~/.emacs.d/pre-early-init.el`:
+And [add the Elpaca bootstrap code](https://github.com/progfolio/elpaca?tab=readme-ov-file#installer) to `~/.emacs.d/pre-init.el`:
 ```elisp
 ;; By default, minimal-emacs-package-initialize-and-refresh is set to t, which
 ;; makes minimal-emacs.d call the built-in package manager. Since Elpaca will
 ;; replace the package manager, there is no need to call it.
 (setq minimal-emacs-package-initialize-and-refresh nil)
-```
 
-And [add the Elpaca bootstrap code](https://github.com/progfolio/elpaca?tab=readme-ov-file#installer) to `~/.emacs.d/pre-init.el`:
-```elisp
 ;; Elpaca bootstrap
 (defvar elpaca-installer-version 0.12)
 (defvar elpaca-directory (expand-file-name "elpaca/" user-emacs-directory))
@@ -2244,6 +2423,11 @@ The *straight.el* package is a declarative package manager for Emacs that aims t
 
 [Add the straight.el bootstrap code](https://github.com/radian-software/straight.el?tab=readme-ov-file#getting-started) to `~/.emacs.d/pre-init.el`:
 ``` emacs-lisp
+;; By default, minimal-emacs-package-initialize-and-refresh is set to t, which
+;; makes minimal-emacs.d call the built-in package manager. Since Elpaca will
+;; replace the package manager, there is no need to call it.
+(setq minimal-emacs-package-initialize-and-refresh nil)
+
 ;; Straight bootstrap
 (defvar bootstrap-version)
 (let ((bootstrap-file
@@ -2761,7 +2945,7 @@ The minimal-emacs.d base provides a sensible foundation for your personal config
 - **Optimized File Handlers:** Defers garbage collection during startup to reduce load times, restoring it to a standard threshold once Emacs is ready.
 - **Process Throughput:** Increases the chunk size for reading from processes to speed up external tool interactions.
 - **Compiled File Preference:** Instructs Emacs to prioritize loading newer byte-compiled files.
-- **Optimized Text Rendering:** Disables font compacting during startup to reduce memory usage and speed up initialization.
+- **Optimized Text Rendering:** Prevents Emacs from compacting font caches during interactive sessions, improving rendering performance.
 - **Silent Boot Sequence:** Removes the GNU Emacs startup message, unsets OS-irrelevant command line options, and defers toolbar setup.
 
 ### Native Compilation and Byte Compilation
@@ -2799,7 +2983,7 @@ The minimal-emacs.d base provides a sensible foundation for your personal config
 
 - **Modern Splits:** Favors vertical window splits over horizontal ones.
 - **Ediff Optimization:** Configures Ediff to use a single frame and split windows horizontally.
-- **Dired Mastery:** Enables `dired-dwim-target` for easier file operations between panes. Auto-updates Dired buffers and cleans up deleted directories silently.
+- **Dired Mastery:** Auto-updates Dired buffers and cleans up deleted directories silently.
 - **Window Dividers:** Uses minimalistic window dividers and sets default fringe widths.
 
 ### Security, Stability, and Customizable Initialization

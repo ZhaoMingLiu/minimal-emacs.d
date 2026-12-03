@@ -1,4 +1,6 @@
-;;; init.el --- Init -*- lexical-binding: t; -*-
+;;; init.el --- minimal-emacs.d init.el -*- lexical-binding: t; -*-
+
+;; Copyright (C) 2024-2026 James Cherti | https://www.jamescherti.com/contact/
 
 ;; Author: James Cherti <https://www.jamescherti.com/contact/>
 ;; URL: https://github.com/jamescherti/minimal-emacs.d
@@ -153,11 +155,10 @@
       ;; change. Benefit: you never lose bookmarks if Emacs crashes.
       bookmark-save-flag 1
 
-      uniquify-buffer-name-style 'forward
+      ;; Disable bookmark fringe icon to reduce visual clutter.
+      bookmark-fringe-mark nil
 
-      ;; Disable fontification during user input to reduce lag in large buffers.
-      ;; Also helps marginally with scrolling performance.
-      redisplay-skip-fontification-on-input t)
+      uniquify-buffer-name-style 'forward)
 
 ;;; `display-line-numbers-mode'
 
@@ -176,6 +177,8 @@
 ;;; Tramp
 
 (setq tramp-verbose 1
+      tramp-use-scp-direct-remote-copying t
+      tramp-copy-size-limit (* 2 1024 1024)
       remote-file-name-inhibit-cache 50
       ;; Disable lockfiles and auto-saves for remote files to eliminate lag
       remote-file-name-inhibit-locks t
@@ -427,6 +430,10 @@ This should be called after changing `auto-save-list-file-prefix'."
 ;;; Text editing, indent, font, and formatting
 
 (setq
+ ;; The default step jumps text size too much per press and skips intermediate
+ ;; sizes. This gives finer control when zooming in or out.
+ text-scale-mode-step 1.06
+
  ;; Avoid automatic frame resizing when adjusting settings.
  global-text-scale-adjust-resizes-frames nil
 
@@ -633,7 +640,8 @@ This should be called after changing `auto-save-list-file-prefix'."
 
 ;;; ibuffer
 
-(setq ibuffer-formats
+(setq ibuffer-show-empty-filter-groups nil
+      ibuffer-formats
       '((mark modified read-only locked
               " " (name 55 55 :left :elide)
               " " (size 8 -1 :right)
@@ -674,10 +682,12 @@ This should be called after changing `auto-save-list-file-prefix'."
 ;;; Remove warnings from narrow-to-region, upcase-region...
 
 (dolist (cmd '(list-timers narrow-to-region narrow-to-page
-                           upcase-region downcase-region
-                           list-threads erase-buffer scroll-left
-                           dired-find-alternate-file set-goal-column))
+                           upcase-region downcase-region list-threads
+                           erase-buffer scroll-left set-goal-column))
   (put cmd 'disabled nil))
+
+(with-eval-after-load 'dired
+  (put 'dired-find-alternate-file 'disabled nil))
 
 ;;; Load post init
 
