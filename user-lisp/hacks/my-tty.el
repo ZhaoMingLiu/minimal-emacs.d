@@ -2,12 +2,26 @@
 
 (use-package ghostel
   :ensure t
+  :hook (elpaca-after-init . ghostel-status-indicator-mode)
   :bind (("C-x m" . ghostel))
   :config
   (when (eq system-type 'windows-nt)
     (setq ghostel-shell '("pwsh"        ; better than powershell.exe
-                          "-NoLogo"
-                          "-ExecutionPolicy" "Bypass"))))
+                          ;; "-NoLogo"
+                          "-ExecutionPolicy" "Bypass")))
+
+  (add-to-list 'ghostel-eval-cmds '("magit-status-setup-buffer" magit-status-setup-buffer)))
+
+(use-package ghostel-project
+  :ensure nil
+  :bind (:map project-prefix-map
+              ("m" . ghostel-project)
+              ("M" . ghostel-project-list-buffers))
+  :config
+  (add-to-list 'project-switch-commands '(ghostel-project "Ghostel") t)
+  (add-to-list 'project-switch-commands '(ghostel-project-list-buffers "Ghostel buffers") t)
+  ;; Have `project-kill-buffers' (C-x p k) kill the project's terminals too
+  (add-to-list 'project-kill-buffer-conditions '(derived-mode . ghostel-mode)))
 
 (use-package ghostel-eshell
   :ensure nil
@@ -24,18 +38,6 @@
 (use-package ghostel-org
   :ensure nil
   :after org)
-
-
-;; (use-package consult-ghostel
-;;   :ensure nil
-;;   :after (ghostel consult)
-;;   :demand t
-;;   ;; :hook (elpaca-after-init . consult-ghostel-mode)
-;;   :bind (("C-x m" . consult-ghostel)
-;;          :map project-prefix-map
-;;          ("m" . consult-ghostel-project)
-;;          :map ghostel-semi-char-mode-map
-;;          ("C-c h" . consult-ghostel-history)))
 
 
 (provide 'my-tty)
