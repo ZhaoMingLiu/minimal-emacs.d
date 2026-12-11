@@ -6,7 +6,7 @@
 ;; URL: https://github.com/jamescherti/minimal-emacs.d
 ;; Package-Requires: ((emacs "29.1"))
 ;; Keywords: maint
-;; Version: 1.5.2
+;; Version: 1.6.1
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;;; Commentary:
@@ -59,19 +59,6 @@
     (setq use-short-answers t)
   (advice-add 'yes-or-no-p :override #'y-or-n-p))
 
-;;; package.el
-
-(when (and (bound-and-true-p minimal-emacs-package-initialize-and-refresh)
-           (not (bound-and-true-p byte-compile-current-file)))
-  ;; Initialize and refresh package contents again if needed
-  (package-initialize)
-  (unless package-archive-contents
-    (package-refresh-contents))
-  (when (and (version< emacs-version "29.1")
-             (not (package-installed-p 'use-package)))
-    (package-install 'use-package))
-  (require 'use-package))
-
 ;;; Misc
 
 (setq undo-limit (* 13 160000)
@@ -96,12 +83,18 @@
       ;; internal helper files. This provides a library-focused list.
       find-library-include-other-files nil
 
+      ;; Lower the threshold to catch minified files earlier.
+      so-long-threshold 6000
+
       ;; Disable evaluation of `eval' forms in file-local variables. This
       ;; reduces the risk of executing untrusted code when opening files.
       enable-local-eval nil)
 
 ;;  `prettify-symbols-mode': Show unprettified symbol at point
 (setq prettify-symbols-unprettify-at-point 'right-edge)
+
+;; Fix a known bug: https://github.com/emacs-evil/evil/issues/1983
+(setq evil-mode-buffers nil)
 
 ;;; Minibuffer
 
@@ -688,6 +681,19 @@ This should be called after changing `auto-save-list-file-prefix'."
 
 (with-eval-after-load 'dired
   (put 'dired-find-alternate-file 'disabled nil))
+
+;;; package.el
+
+(when (and (bound-and-true-p minimal-emacs-package-initialize-and-refresh)
+           (not (bound-and-true-p byte-compile-current-file)))
+  ;; Initialize and refresh package contents again if needed
+  (package-initialize)
+  (unless package-archive-contents
+    (package-refresh-contents))
+  (when (and (version< emacs-version "29.1")
+             (not (package-installed-p 'use-package)))
+    (package-install 'use-package))
+  (require 'use-package))
 
 ;;; Load post init
 
